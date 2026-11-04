@@ -1,0 +1,19 @@
+/.env
+/Test
+/Test.py
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Generated at build time on Render (or by `python ingest.py`)
+/faiss_index/
+/models_cache/
+
+# User feedback database (contains questions/answers)
+/feedback_store/
+
+# Per-visitor chat history
+/memory_store/
