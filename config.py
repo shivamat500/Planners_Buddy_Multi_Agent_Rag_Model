@@ -25,11 +25,11 @@ class Settings(BaseSettings):
     # --- Google Gemini ------------------------------------------------------
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.8-flash"
+
+    # --- LLM provider: "gemini" (default) or "anthropic" --------------------
     llm_provider: str = "gemini"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-haiku-5-5"
-    
- 
     temperature: float = 0.3
     # Gemini "thinking" models count their reasoning tokens against this limit,
     # so 1024 can be used up before any answer text is produced.
@@ -117,15 +117,7 @@ class Providers:
                 "OFFLINE_MODE is enabled, so no LLM is available. "
                 "Set OFFLINE_MODE=false to use Gemini."
             )
-        if not self.settings.gemini_api_key:
-            raise RuntimeError(
-                "[config][providers] Gemini API key is not set. "
-                "Please set the 'GEMINI_API_KEY' environment variable."
-            )
-
-        from langchain_google_genai import ChatGoogleGenerativeAI
-
-        if self.settings.llm_provider.lower() == "anthropic":
+        if self.settings.llm_provider.strip().lower() == "anthropic":
             if not self.settings.anthropic_api_key:
                 raise RuntimeError(
                     "[config][providers] ANTHROPIC_API_KEY is not set."
@@ -153,8 +145,6 @@ class Providers:
             temperature=self.settings.temperature,
             max_output_tokens=self.settings.max_tokens,
         )
-
-       
 
     @cached_property
     def embeddings(self):
