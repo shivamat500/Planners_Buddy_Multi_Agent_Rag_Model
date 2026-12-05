@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     # --- Google Gemini ------------------------------------------------------
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.8-flash"
+    llm_provider: str = "gemini"
+    anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-haiku-5-5"
+    
+ 
     temperature: float = 0.3
     # Gemini "thinking" models count their reasoning tokens against this limit,
     # so 1024 can be used up before any answer text is produced.
@@ -120,12 +125,36 @@ class Providers:
 
         from langchain_google_genai import ChatGoogleGenerativeAI
 
+                if self.settings.llm_provider.lower() == "anthropic":
+            if not self.settings.anthropic_api_key:
+                raise RuntimeError(
+                    "[config][providers] ANTHROPIC_API_KEY is not set."
+                )
+            from langchain_anthropic import ChatAnthropic
+
+            return ChatAnthropic(
+                model=self.settings.anthropic_model,
+                api_key=self.settings.anthropic_api_key,
+                temperature=self.settings.temperature,
+                max_tokens=self.settings.max_tokens,
+            )
+
+        if not self.settings.gemini_api_key:
+            raise RuntimeError(
+                "[config][providers] Gemini API key is not set. "
+                "Please set the 'GEMINI_API_KEY' environment variable."
+            )
+
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
         return ChatGoogleGenerativeAI(
             model=self.settings.gemini_model,
             google_api_key=self.settings.gemini_api_key,
             temperature=self.settings.temperature,
             max_output_tokens=self.settings.max_tokens,
         )
+
+       
 
     @cached_property
     def embeddings(self):
