@@ -125,7 +125,7 @@ class Providers:
 
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-                if self.settings.llm_provider.lower() == "anthropic":
+        if self.settings.llm_provider.lower() == "anthropic":
             if not self.settings.anthropic_api_key:
                 raise RuntimeError(
                     "[config][providers] ANTHROPIC_API_KEY is not set."
