@@ -16,6 +16,7 @@ langchain-core>=1.1.0,<2
 langchain-community>=0.4.0
 langchain-text-splitters>=1.0.0,<2
 langgraph>=1.0,<2
+langfuse>=3,<4
 
 # --- LLM provider: Google Gemini (one GEMINI_API_KEY from Google AI Studio) ---
 # 4.x needs langchain-core>=1.1, which is where the core floor above comes from.
