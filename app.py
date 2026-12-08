@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from agent import RagAgent
 from config import Providers, Settings
 from feedback import FeedbackService
+from sources import agent_label, answer_source, with_source_note
 from guardrails import GuardrailEngine
 from memory import MemoryManager
 from retrieval import Retriever, WebSearchTool
@@ -329,10 +330,11 @@ class ChatService:
 
         # Only answered turns get a message_id; the page shows rating buttons
         # for those and not for blocks or errors.
-        source = "spreadsheet" if result.get("data_answer") else "documents"
-        message_id = self.feedback.record_turn(session_id, checked.text, final, source)
-        return {"answer": final, "blocked": False, "message_id": message_id, "source": source,
-                "agent": "Data agent (SQL)" if source == "spreadsheet" else "Document agent"}
+        source = answer_source(result)
+        shown = with_source_note(final, source)  # web answers carry a one-line source note
+        message_id = self.feedback.record_turn(session_id, checked.text, shown, source)
+        return {"answer": shown, "blocked": False, "message_id": message_id, "source": source,
+                "agent": agent_label(source)}
 
 
 # Built once at startup so the FAISS index and embedding model load a single time,

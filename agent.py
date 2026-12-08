@@ -23,6 +23,7 @@ class AgentState(TypedDict):
     route: str
     data_answer: str
     sql: str
+    used_web: bool
 
 
 _SYSTEM = (
@@ -130,7 +131,9 @@ class RagAgent:
         print("[agent] no local content - falling back to web search")
         web = self.web_tool.search(question)
         combined = (web + "\n\n" + state.get("context", "")).strip()
-        return {"context": combined}
+        # Only flag a web answer when the search really returned something, so a
+        # failed or empty search is not labelled as web-sourced.
+        return {"context": combined, "used_web": bool(web.strip())}
 
     def generate_node(self, state: AgentState) -> dict:
         context = state.get("context", "")
