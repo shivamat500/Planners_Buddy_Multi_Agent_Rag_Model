@@ -85,10 +85,10 @@ class Settings(BaseSettings):
     use_guardrails_ai: bool = False
 
     # --- Web layer (app.py) -------------------------------------------------
-    max_web_sessions: int = 200
+    max_web_sessions: int = 5
     max_stored_messages: int = 40
-    rate_limit_per_minute: int = 20
-    max_message_chars: int = 1000
+    rate_limit_per_minute: int = 10
+    max_message_chars: int = 500
 
     @property
     def langfuse_enabled(self) -> bool:
